@@ -232,7 +232,7 @@ export default function PhrasesPage() {
         {visibleItems.map((phrase) => {
           const favorite = favorites.includes(phrase.key)
           return (
-            <article className="grid min-h-28 grid-cols-1 items-stretch rounded-[1.35rem] border border-border bg-surface p-[.8rem]" key={phrase.key}>
+            <article className="grid min-h-28 grid-cols-1 items-stretch rounded-[1.35rem] border border-border bg-surface p-[.8rem] transition-[transform,border-color] duration-[160ms] hover:-translate-y-0.5 hover:border-accent" key={phrase.key}>
               {editingId === phrase.id ? (
                 <form className="flex flex-col gap-2" onSubmit={saveEdit}>
                   <label htmlFor={`edit-${phrase.id}`}>{t('phrases.editPhrase')}</label>
