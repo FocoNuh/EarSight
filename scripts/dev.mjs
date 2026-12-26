@@ -7,7 +7,12 @@ const processes = [
   {
     name: 'client',
     command: process.execPath,
-    args: [join(root, 'node_modules', 'vite', 'bin', 'vite.js'), '--bypass-lock'],
+    args: [
+      join(root, 'node_modules', 'vite', 'bin', 'vite.js'),
+      '--host',
+      '0.0.0.0',
+      '--bypass-lock',
+    ],
     cwd: join(root, 'client'),
   },
   {
