@@ -203,8 +203,8 @@ export default function PhrasesPage() {
           <button
             key={item}
             className={category === item && !favoritesOnly
-              ? 'min-h-[2.9rem] flex-none rounded-full border border-accent bg-accent px-[.9rem] py-[.65rem] font-bold text-accent-contrast transition-[transform,border-color,color] duration-[160ms] hover:-translate-y-0.5'
-              : 'min-h-[2.9rem] flex-none rounded-full border border-border bg-surface px-[.9rem] py-[.65rem] font-bold text-muted transition-[transform,border-color,color] duration-[160ms] hover:-translate-y-0.5 hover:border-accent hover:text-text'}
+              ? 'min-h-[2.9rem] flex-none rounded-full border border-accent bg-accent px-[.9rem] py-[.65rem] font-bold text-accent-contrast transition-[border-color,color] duration-[160ms]'
+              : 'min-h-[2.9rem] flex-none rounded-full border border-border bg-surface px-[.9rem] py-[.65rem] font-bold text-muted transition-[border-color,color] duration-[160ms] hover:border-accent hover:text-text'}
             onClick={() => { setCategory(item); setFavoritesOnly(false) }}
             aria-pressed={category === item && !favoritesOnly}
           >
@@ -213,8 +213,8 @@ export default function PhrasesPage() {
         ))}
         <button
           className={favoritesOnly
-            ? 'min-h-[2.9rem] flex-none rounded-full border border-accent bg-accent px-[.9rem] py-[.65rem] font-bold text-accent-contrast transition-[transform,border-color,color] duration-[160ms] hover:-translate-y-0.5'
-            : 'min-h-[2.9rem] flex-none rounded-full border border-border bg-surface px-[.9rem] py-[.65rem] font-bold text-muted transition-[transform,border-color,color] duration-[160ms] hover:-translate-y-0.5 hover:border-accent hover:text-text'}
+            ? 'min-h-[2.9rem] flex-none rounded-full border border-accent bg-accent px-[.9rem] py-[.65rem] font-bold text-accent-contrast transition-[border-color,color] duration-[160ms]'
+            : 'min-h-[2.9rem] flex-none rounded-full border border-border bg-surface px-[.9rem] py-[.65rem] font-bold text-muted transition-[border-color,color] duration-[160ms] hover:border-accent hover:text-text'}
           onClick={() => setFavoritesOnly(true)}
           aria-pressed={favoritesOnly}
         >
@@ -250,11 +250,11 @@ export default function PhrasesPage() {
                   {phrase.text}
                 </button>
               )}
-              <div className="flex flex-wrap items-center gap-[.45rem]">
+              <div className="flex flex-wrap items-center justify-end gap-[.45rem]">
                 <button
                   className={favorite
-                    ? 'h-12 w-12 self-start rounded-full border border-border bg-transparent p-[1px_6px] text-[#ff7e7e]'
-                    : 'h-12 w-12 self-start rounded-full border border-border bg-transparent p-[1px_6px] text-muted'}
+                    ? 'inline-flex h-12 w-12 self-start items-center justify-center rounded-full border border-border bg-transparent p-[1px_6px] text-[#ff7e7e]'
+                    : 'inline-flex h-12 w-12 self-start items-center justify-center rounded-full border border-border bg-transparent p-[1px_6px] text-muted'}
                   onClick={() => toggleFavorite(phrase.key)}
                   aria-label={favorite
                     ? t('phrases.favoriteRemove', { text: phrase.text })

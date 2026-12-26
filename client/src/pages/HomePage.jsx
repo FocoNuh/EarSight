@@ -48,8 +48,8 @@ export default function HomePage() {
           {categories.map((category, index) => (
             <Link
               className={index === 0
-                ? 'min-h-[2.9rem] flex-none rounded-full border border-accent bg-accent px-[.9rem] py-[.65rem] font-bold text-accent-contrast transition-[transform,border-color,color] duration-[160ms] hover:-translate-y-0.5'
-                : 'min-h-[2.9rem] flex-none rounded-full border border-border bg-surface px-[.9rem] py-[.65rem] font-bold text-muted transition-[transform,border-color,color] duration-[160ms] hover:-translate-y-0.5 hover:border-accent hover:text-text'}
+                ? 'min-h-[2.9rem] flex-none rounded-full border border-accent bg-accent px-[.9rem] py-[.65rem] font-bold text-accent-contrast transition-[border-color,color] duration-[160ms]'
+                : 'min-h-[2.9rem] flex-none rounded-full border border-border bg-surface px-[.9rem] py-[.65rem] font-bold text-muted transition-[border-color,color] duration-[160ms] hover:border-accent hover:text-text'}
               to={`/phrases?category=${category}`}
               key={category}
             >
