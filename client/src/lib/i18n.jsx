@@ -1,19 +1,12 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import {
-  getStoredLanguage,
-  saveLanguage,
-} from './i18n.js'
+import { getStoredLanguage } from './i18n.js'
 import { LanguageContext } from './i18n-context'
 
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(() => getStoredLanguage())
 
   useEffect(() => {
-    document.documentElement.lang = language === 'bs' ? 'bs' : 'en'
-  }, [language])
-
-  const changeLanguage = useCallback((value) => {
-    setLanguage(saveLanguage(value))
+    document.documentElement.lang = 'en'
   }, [])
 
   const resetLanguage = useCallback(() => {
@@ -21,8 +14,8 @@ export function LanguageProvider({ children }) {
   }, [])
 
   const value = useMemo(
-    () => ({ language, changeLanguage, resetLanguage }),
-    [language, changeLanguage, resetLanguage],
+    () => ({ language, resetLanguage }),
+    [language, resetLanguage],
   )
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>
 }
