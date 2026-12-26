@@ -9,7 +9,7 @@ export default function PublicHomePage() {
     <div className="min-h-svh">
       <header className="sticky top-0 z-20 flex min-h-20 items-center justify-between gap-4 border-b border-border bg-header-bg px-[max(1.25rem,calc((100vw-56rem)/2))] py-[.7rem] backdrop-blur-[12px] max-xs:px-3">
         <Link className="flex min-w-0 items-center gap-3 text-[1.55rem] font-[750] tracking-[-0.03em]" to="/" aria-label={t('app.brandHome')}>
-          <span className="grid h-11 w-11 place-items-center rounded-[0.9rem] bg-accent font-[Georgia,serif] text-[1.05rem] font-extrabold text-accent-contrast" aria-hidden="true"><span>CC</span></span>
+          <img className="h-11 w-11 rounded-[0.9rem] object-cover" src="/EarSightLogo.png" alt="" aria-hidden="true" />
           <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">EarSight</span>
         </Link>
         <div className="flex items-center gap-3 max-xs:gap-[.35rem]">

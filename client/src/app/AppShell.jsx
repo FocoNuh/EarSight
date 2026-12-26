@@ -32,7 +32,7 @@ export default function AppShell() {
       <a className="fixed top-2 left-2 z-[100] rounded-lg bg-accent px-4 py-3 text-accent-contrast -translate-y-[150%] focus:translate-y-0" href="#main-content">{t('app.skipToMain')}</a>
       <header className="sticky top-0 z-20 flex min-h-20 items-center justify-between border-b border-border bg-header-bg px-5 backdrop-blur-[12px] max-xs:px-3">
         <Link className="flex min-w-0 items-center gap-3 text-[1.55rem] font-[750] tracking-[-0.03em]" to="/" aria-label={t('app.brandHome')}>
-          <span className="grid h-11 w-11 place-items-center rounded-[0.9rem] bg-accent font-[Georgia,serif] text-[1.05rem] font-extrabold text-accent-contrast" aria-hidden="true"><span>CC</span></span>
+          <img className="h-11 w-11 rounded-[0.9rem] object-cover" src="/EarSightLogo.png" alt="" aria-hidden="true" />
           <span className="min-w-0 overflow-hidden text-ellipsis whitespace-nowrap">EarSight</span>
         </Link>
         <div className="flex flex-none items-center gap-[.45rem] max-xs:gap-1">

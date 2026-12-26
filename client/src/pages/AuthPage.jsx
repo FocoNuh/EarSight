@@ -36,7 +36,7 @@ export default function AuthPage() {
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-bg p-6">
       <Link className="flex items-center gap-3 text-[1.45rem] font-extrabold" to="/" aria-label={t('app.brandHome')}>
-        <span className="grid h-11 w-11 place-items-center rounded-[0.9rem] bg-accent font-[Georgia,serif] text-[1.05rem] font-extrabold text-accent-contrast" aria-hidden="true"><span>CC</span></span>
+        <img className="h-11 w-11 rounded-[0.9rem] object-cover" src="/EarSightLogo.png" alt="" aria-hidden="true" />
         <span>EarSight</span>
       </Link>
       <section className="w-[min(100%,28rem)] rounded-[1.35rem] border border-border bg-surface p-[clamp(1.25rem,5vw,2rem)] animate-[auth-card-enter_.3s_ease-out_both]" aria-labelledby="auth-title">
