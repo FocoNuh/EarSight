@@ -323,7 +323,7 @@ export default function PhrasesPage() {
           aria-modal="true"
           aria-labelledby="phrase-dialog-text"
         >
-          <button ref={closeRef} className="absolute top-5 right-5 h-12 w-12 rounded-full border border-border bg-surface p-[1px_6px] text-text" onClick={() => setSelected(null)} aria-label={t('phrases.close')}>
+          <button ref={closeRef} className="absolute top-5 right-5 inline-flex h-12 w-12 items-center justify-center rounded-full border border-border bg-surface p-0 text-text" onClick={() => setSelected(null)} aria-label={t('phrases.close')}>
             <X size={24} />
           </button>
           <p id="phrase-dialog-text" className={rotated
