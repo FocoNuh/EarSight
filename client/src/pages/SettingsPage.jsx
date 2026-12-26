@@ -12,14 +12,13 @@ import {
   writeJSON,
   writeStorage,
 } from '../lib/storage'
-import { LANGUAGES } from '../lib/i18n.js'
 import { useLanguage } from '../lib/useLanguage'
 import { useT } from '../lib/useT'
 import { applyTheme, getStoredTheme, saveTheme, THEMES } from '../lib/theme'
 
 export default function SettingsPage() {
   const t = useT()
-  const { language, changeLanguage, resetLanguage } = useLanguage()
+  const { resetLanguage } = useLanguage()
   const [fontScale, setFontScale] = useState(() => readNumber(STORAGE_KEYS.fontScale, 1))
   const [theme, setTheme] = useState(() => getStoredTheme())
   const [profile, setProfile] = useState(() => normalizeEmergencyProfile(
@@ -40,10 +39,6 @@ export default function SettingsPage() {
   const changeTheme = (event) => {
     const next = saveTheme(event.target.value)
     setTheme(next)
-  }
-
-  const changeLanguageSetting = (event) => {
-    changeLanguage(event.target.value)
   }
 
   const updateProfile = (field, value) => {
@@ -84,14 +79,6 @@ export default function SettingsPage() {
           <select className="min-h-12 w-full min-w-0 flex-1 rounded-[.75rem] border border-border bg-input-bg p-3 text-text" id="theme" value={theme} onChange={changeTheme}>
             {THEMES.map((item) => (
               <option key={item} value={item}>{t(`settings.${item}`)}</option>
-            ))}
-          </select>
-        </label>
-        <label className="flex min-w-0 flex-col gap-[.55rem] font-bold text-muted" htmlFor="language">
-          {t('settings.language')}
-          <select className="min-h-12 w-full min-w-0 flex-1 rounded-[.75rem] border border-border bg-input-bg p-3 text-text" id="language" value={language} onChange={changeLanguageSetting}>
-            {LANGUAGES.map((item) => (
-              <option key={item} value={item}>{t(`settings.${item === 'en' ? 'english' : 'bosnian'}`)}</option>
             ))}
           </select>
         </label>

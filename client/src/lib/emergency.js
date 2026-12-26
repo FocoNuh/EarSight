@@ -2,9 +2,8 @@ export function createDefaultEmergencyProfile() {
   return {
     name: '',
     medicalNote: '',
-    emergencyNumber: '112',
+    emergencyNumber: '122',
     contacts: [
-      { name: '', phone: '' },
       { name: '', phone: '' },
       { name: '', phone: '' },
     ],
@@ -16,20 +15,22 @@ export function normalizeEmergencyProfile(value) {
   if (!value || typeof value !== 'object') return fallback
 
   const contacts = Array.isArray(value.contacts)
-    ? value.contacts.slice(0, 3).map((contact) => ({
+    ? value.contacts.slice(0, 2).map((contact) => ({
       name: typeof contact?.name === 'string' ? contact.name : '',
       phone: typeof contact?.phone === 'string' ? contact.phone : '',
     }))
     : []
 
-  while (contacts.length < 3) contacts.push({ name: '', phone: '' })
+  while (contacts.length < 2) contacts.push({ name: '', phone: '' })
+
+  const emergencyNumber = typeof value.emergencyNumber === 'string' && value.emergencyNumber.trim()
+    ? value.emergencyNumber
+    : fallback.emergencyNumber
 
   return {
     name: typeof value.name === 'string' ? value.name : '',
     medicalNote: typeof value.medicalNote === 'string' ? value.medicalNote : '',
-    emergencyNumber: typeof value.emergencyNumber === 'string' && value.emergencyNumber.trim()
-      ? value.emergencyNumber
-      : fallback.emergencyNumber,
+    emergencyNumber: emergencyNumber === '112' ? fallback.emergencyNumber : emergencyNumber,
     contacts,
   }
 }
