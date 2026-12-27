@@ -31,34 +31,4 @@ export const ASL_LESSONS = [
       '1',
     ),
   },
-  {
-    id: 'greetings',
-    title: 'Greetings',
-    description: 'Practice common greeting signs for everyday conversations.',
-    items: createItems(
-      ['Hello', 'Goodbye', 'Thank you', 'Please', 'Sorry'],
-      'greetings',
-      (sign) => `ASL sign for "${sign}".`,
-    ),
-  },
-  {
-    id: 'everyday-signs',
-    title: 'Useful everyday signs',
-    description: 'Practice useful signs for health, waiting, and simple answers.',
-    items: createItems(
-      ['Doctor', 'Pharmacy', 'Wait', 'Yes', 'No'],
-      'everyday-signs',
-      (sign) => `ASL sign for "${sign}".`,
-    ),
-  },
-  {
-    id: 'emergency-signs',
-    title: 'Emergency and help signs',
-    description: 'Practice signs that can help you request urgent assistance.',
-    items: createItems(
-      ['Help', 'Emergency'],
-      'emergency-signs',
-      (sign) => `ASL sign for "${sign}".`,
-    ),
-  },
 ]
