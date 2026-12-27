@@ -1,8 +1,8 @@
 const toPhotoName = (label) => label.toLowerCase().replaceAll(' ', '-')
 
-const createItems = (labels, folder, description) => labels.map((label) => ({
+const createItems = (labels, folder, description, extension = 'jpg', version = '') => labels.map((label) => ({
   label,
-  photoUrl: `/media/${folder}/${toPhotoName(label)}.jpg`,
+  photoUrl: `/media/${folder}/${toPhotoName(label)}.${extension}${version ? `?v=${version}` : ''}`,
   description: description(label),
 }))
 
@@ -15,6 +15,8 @@ export const ASL_LESSONS = [
       'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split(''),
       'asl-alphabet',
       (letter) => `ASL handshape for the letter ${letter}.`,
+      'png',
+      '1',
     ),
   },
   {
