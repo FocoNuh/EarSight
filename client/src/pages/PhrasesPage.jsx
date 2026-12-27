@@ -27,6 +27,20 @@ function normalizeCustom(value) {
     .filter((item) => item?.text)
 }
 
+function normalizeBuiltEdits(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return {}
+  return Object.fromEntries(
+    Object.entries(value)
+      .filter(([key, text]) => key.startsWith('built:') && typeof text === 'string' && text.trim())
+      .map(([key, text]) => [key, text.trim()]),
+  )
+}
+
+function normalizeBuiltDeletes(value) {
+  if (!Array.isArray(value)) return []
+  return [...new Set(value.filter((key) => typeof key === 'string' && key.startsWith('built:')))]
+}
+
 function normalizeFavorites(value, custom, builtPhrases) {
   if (!Array.isArray(value)) return []
   return [...new Set(value.map((item) => {
@@ -49,13 +63,19 @@ function normalizeFavorites(value, custom, builtPhrases) {
 export default function PhrasesPage() {
   const t = useT()
   const packs = t('phrases.packs')
+  const [builtEdits, setBuiltEdits] = useState(() => normalizeBuiltEdits(
+    readJSON(STORAGE_KEYS.builtPhraseEdits, {}),
+  ))
+  const [builtDeletes, setBuiltDeletes] = useState(() => normalizeBuiltDeletes(
+    readJSON(STORAGE_KEYS.builtPhraseDeletes, []),
+  ))
   const builtPhrases = categories.flatMap((category) =>
     packs[category].map((text, index) => ({
       key: `built:${category}:${index}`,
-      text,
+      text: builtEdits[`built:${category}:${index}`] || text,
       category,
     })),
-  )
+  ).filter((phrase) => !builtDeletes.includes(phrase.key))
   const [searchParams] = useSearchParams()
   const requestedCategory = searchParams.get('category')
   const requestedPhrase = searchParams.get('phrase')
@@ -65,7 +85,7 @@ export default function PhrasesPage() {
   )
   const requestedPhraseText = requestedPhrase === null
     ? null
-    : packs[category]?.[requestedPhraseIndex]
+    : builtPhrases.find((phrase) => phrase.key === `built:${category}:${requestedPhraseIndex}`)?.text
   const [custom, setCustom] = useState(() => normalizeCustom(readJSON(STORAGE_KEYS.customPhrases, [])))
   const [favorites, setFavorites] = useState(() => normalizeFavorites(
     readJSON(STORAGE_KEYS.favorites, []),
@@ -85,9 +105,9 @@ export default function PhrasesPage() {
   ))
   const [rotated, setRotated] = useState(false)
   const [draft, setDraft] = useState('')
-  const [editingId, setEditingId] = useState(null)
+  const [editingKey, setEditingKey] = useState(null)
   const [editDraft, setEditDraft] = useState('')
-  const [pendingDeleteId, setPendingDeleteId] = useState(null)
+  const [pendingDeleteKey, setPendingDeleteKey] = useState(null)
   const [status, setStatus] = useState('')
   const dialogRef = useRef(null)
   const closeRef = useRef(null)
@@ -96,6 +116,14 @@ export default function PhrasesPage() {
   useEffect(() => {
     writeJSON(STORAGE_KEYS.customPhrases, custom)
   }, [custom])
+
+  useEffect(() => {
+    writeJSON(STORAGE_KEYS.builtPhraseEdits, builtEdits)
+  }, [builtEdits])
+
+  useEffect(() => {
+    writeJSON(STORAGE_KEYS.builtPhraseDeletes, builtDeletes)
+  }, [builtDeletes])
 
   useEffect(() => {
     writeJSON(STORAGE_KEYS.favorites, favorites)
@@ -150,18 +178,35 @@ export default function PhrasesPage() {
   const saveEdit = (event) => {
     event.preventDefault()
     const text = editDraft.trim()
-    if (!text) return
-    setCustom((current) => current.map((phrase) => (
-      phrase.id === editingId ? { ...phrase, text } : phrase
-    )))
-    setEditingId(null)
+    if (!editingKey || !text) return
+    if (editingKey.startsWith('custom:')) {
+      const id = editingKey.slice('custom:'.length)
+      setCustom((current) => current.map((phrase) => (
+        phrase.id === id ? { ...phrase, text } : phrase
+      )))
+    } else {
+      setBuiltEdits((current) => ({ ...current, [editingKey]: text }))
+    }
+    setEditingKey(null)
     setEditDraft('')
   }
 
-  const deleteCustom = (id) => {
-    setCustom((current) => current.filter((phrase) => phrase.id !== id))
-    setFavorites((current) => current.filter((key) => key !== `custom:${id}`))
-    setPendingDeleteId(null)
+  const deletePhrase = (phrase) => {
+    if (phrase.custom) {
+      setCustom((current) => current.filter((item) => item.id !== phrase.id))
+    } else {
+      setBuiltDeletes((current) => (
+        current.includes(phrase.key) ? current : [...current, phrase.key]
+      ))
+      setBuiltEdits((current) => {
+        const next = { ...current }
+        delete next[phrase.key]
+        return next
+      })
+    }
+    setFavorites((current) => current.filter((key) => key !== phrase.key))
+    setPendingDeleteKey(null)
+    if (editingKey === phrase.key) setEditingKey(null)
   }
 
   const speak = (text) => {
@@ -233,12 +278,12 @@ export default function PhrasesPage() {
           const favorite = favorites.includes(phrase.key)
           return (
             <article className="grid min-h-28 grid-cols-1 items-stretch rounded-[1.35rem] border border-border bg-surface p-[.8rem] transition-[transform,border-color] duration-[160ms] hover:-translate-y-0.5 hover:border-accent" key={phrase.key}>
-              {editingId === phrase.id ? (
+              {editingKey === phrase.key ? (
                 <form className="flex flex-col gap-2" onSubmit={saveEdit}>
-                  <label htmlFor={`edit-${phrase.id}`}>{t('phrases.editPhrase')}</label>
+                  <label htmlFor="edit-phrase">{t('phrases.editPhrase')}</label>
                   <input
                     className="min-h-12 min-w-0 rounded-[.75rem] border border-border bg-input-bg p-3 text-text"
-                    id={`edit-${phrase.id}`}
+                    id="edit-phrase"
                     value={editDraft}
                     maxLength={120}
                     onChange={(event) => setEditDraft(event.target.value)}
@@ -263,35 +308,32 @@ export default function PhrasesPage() {
                 >
                   <Heart size={20} fill={favorite ? 'currentColor' : 'none'} />
                 </button>
-                {phrase.custom && (
-                  <>
-                    <button
-                      className="h-12 w-12 rounded-full border border-border bg-transparent p-[1px_6px] text-muted"
-                      onClick={() => { setEditingId(phrase.id); setEditDraft(phrase.text) }}
-                      aria-label={t('phrases.edit', { text: phrase.text })}
-                    >
-                      <Pencil size={18} />
+                <button
+                  type="button"
+                  className="inline-flex h-12 w-12 items-center justify-center rounded-full border border-border bg-transparent p-[1px_6px] text-muted"
+                  onClick={() => { setEditingKey(phrase.key); setEditDraft(phrase.text) }}
+                  aria-label={t('phrases.edit', { text: phrase.text })}
+                >
+                  <Pencil size={18} />
+                </button>
+                {pendingDeleteKey === phrase.key ? (
+                  <div className="grid flex-[1_1_100%] grid-cols-[1fr_auto_auto] items-center gap-[.45rem] border-t border-border pt-[.55rem]">
+                    <p className="m-0 text-muted">{t('phrases.deleteConfirm')}</p>
+                    <button className="inline-flex min-h-12 items-center justify-center gap-[.35rem] rounded-[.75rem] border border-danger bg-danger-soft px-[.85rem] py-[.65rem] font-extrabold text-danger" onClick={() => deletePhrase(phrase)}>
+                      <Trash2 size={18} /> {t('phrases.deleteButton')}
                     </button>
-                    {pendingDeleteId === phrase.id ? (
-                      <div className="grid flex-[1_1_100%] grid-cols-[1fr_auto_auto] items-center gap-[.45rem] border-t border-border pt-[.55rem]">
-                        <p className="m-0 text-muted">{t('phrases.deleteConfirm')}</p>
-                        <button className="inline-flex min-h-12 items-center justify-center gap-[.35rem] rounded-[.75rem] border border-danger bg-danger-soft px-[.85rem] py-[.65rem] font-extrabold text-danger" onClick={() => deleteCustom(phrase.id)}>
-                          <Trash2 size={18} /> {t('phrases.deleteButton')}
-                        </button>
-                        <button className="inline-flex min-h-12 items-center justify-center gap-[.35rem] rounded-[.75rem] border border-border bg-transparent px-[.85rem] py-[.65rem] font-extrabold text-text" onClick={() => setPendingDeleteId(null)}>
-                          {t('phrases.cancel')}
-                        </button>
-                      </div>
-                    ) : (
-                      <button
-                        className="inline-flex min-h-12 items-center justify-center gap-[.35rem] rounded-[.75rem] border border-danger bg-danger-soft px-[.85rem] py-[.65rem] font-extrabold text-danger"
-                        onClick={() => setPendingDeleteId(phrase.id)}
-                        aria-label={t('phrases.delete', { text: phrase.text })}
-                      >
-                        <Trash2 size={18} /> {t('phrases.deleteButton')}
-                      </button>
-                    )}
-                  </>
+                    <button className="inline-flex min-h-12 items-center justify-center gap-[.35rem] rounded-[.75rem] border border-border bg-transparent px-[.85rem] py-[.65rem] font-extrabold text-text" onClick={() => setPendingDeleteKey(null)}>
+                      {t('phrases.cancel')}
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    className="inline-flex min-h-12 items-center justify-center gap-[.35rem] rounded-[.75rem] border border-danger bg-danger-soft px-[.85rem] py-[.65rem] font-extrabold text-danger"
+                    onClick={() => setPendingDeleteKey(phrase.key)}
+                    aria-label={t('phrases.delete', { text: phrase.text })}
+                  >
+                    <Trash2 size={18} /> {t('phrases.deleteButton')}
+                  </button>
                 )}
               </div>
             </article>

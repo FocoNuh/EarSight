@@ -4,6 +4,8 @@ export const STORAGE_KEYS = {
   theme: 'earsight:v1:theme',
   favorites: 'earsight:v1:favorites',
   customPhrases: 'earsight:v1:customPhrases',
+  builtPhraseEdits: 'earsight:v1:builtPhraseEdits',
+  builtPhraseDeletes: 'earsight:v1:builtPhraseDeletes',
   emergencyProfile: 'earsight:v1:emergencyProfile',
 }
 
