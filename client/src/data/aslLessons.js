@@ -27,6 +27,8 @@ export const ASL_LESSONS = [
       Array.from({ length: 11 }, (_, index) => String(index)),
       'numbers-0-10',
       (number) => `ASL sign for the number ${number}.`,
+      'png',
+      '1',
     ),
   },
   {
